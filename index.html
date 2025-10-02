@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cadastro de Agenda</title>
+  <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f2f2f2;
+      padding: 30px;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+    }
+
+    input {
+      padding: 10px;
+      margin-right: 10px;
+      margin-bottom: 15px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    button {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 4px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .add-btn {
+      background-color: #4CAF50;
+      color: white;
+    }
+
+    .edit-btn {
+      background-color: blue;
+      color: white;
+      margin-right: 5px;
+    }
+
+    .delete-btn {
+      background-color: red;
+      color: white;
+    }
+
+    table {
+      width: 100%;
+      background-color: white;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+
+    th, td {
+      padding: 12px;
+      border: 1px solid #ccc;
+      text-align: left;
+    }
+
+    th {
+      background-color: #eaeaea;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <h2>Cadastro de Agenda</h2>
+
+    <form @submit.prevent="submitForm">
+      <input type="text" v-model="currentContact.name" placeholder="Nome" required />
+      <input type="text" v-model="currentContact.phone" placeholder="Telefone" required />
+      <input type="email" v-model="currentContact.email" placeholder="Email" required />
+      <button type="submit" class="add-btn">
+        {{ editIndex === -1 ? 'Adicionar' : 'Atualizar' }}
+      </button>
+    </form>
+
+    <table v-if="contacts.length">
+      <thead>
+        <tr>
+          <th>Nome</th>
+          <th>Telefone</th>
+          <th>Email</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="(contact, index) in contacts" :key="index">
+          <td>{{ contact.name }}</td>
+          <td>{{ contact.phone }}</td>
+          <td>{{ contact.email }}</td>
+          <td>
+            <button class="edit-btn" @click="editContact(index)">Editar</button>
+            <button class="delete-btn" @click="deleteContact(index)">Deletar</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    new Vue({
+      el: '#app',
+      data: {
+        contacts: [],
+        currentContact: {
+          name: '',
+          phone: '',
+          email: ''
+        },
+        editIndex: -1
+      },
+      methods: {
+        submitForm() {
+          if (this.editIndex === -1) {
+            this.contacts.push({ ...this.currentContact });
+          } else {
+            this.$set(this.contacts, this.editIndex, { ...this.currentContact });
+          }
+          this.resetForm();
+        },
+        editContact(index) {
+          this.currentContact = { ...this.contacts[index] };
+          this.editIndex = index;
+        },
+        deleteContact(index) {
+          this.contacts.splice(index, 1);
+          this.resetForm();
+        },
+        resetForm() {
+          this.currentContact = { name: '', phone: '', email: '' };
+          this.editIndex = -1;
+        }
+      }
+    });
+  </script>
+</body>
+</html>
